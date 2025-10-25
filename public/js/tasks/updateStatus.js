@@ -36,6 +36,36 @@ document.addEventListener("DOMContentLoaded", () => {
                     statusIcon.innerHTML = `<svg class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                 </svg>`;
+                    //list Ui status Updates
+                    const taskId = form.dataset.taskId;
+                    if (!taskId) {
+                        console.warn(
+                            "No task ID found on form, cannot update list UI."
+                        );
+                        return;
+                    }
+                    const listItem = document.getElementById(`task-${taskId}`);
+                    if (listItem) {
+                        const iconDiv =
+                            listItem.querySelector(".task-status-icon");
+                        const label =
+                            listItem.querySelector(".task-status-label");
+
+                        // Update label text & color
+                        label.textContent = "Done";
+                        label.className =
+                            "task-status-label text-sm font-medium text-green-600";
+
+                        // Update icon circle
+                        iconDiv.innerHTML = `
+            <div class="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
+                <svg class="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clip-rule="evenodd" />
+                </svg>
+            </div>`;
+                    }
                 }
             })
             .catch(() => {

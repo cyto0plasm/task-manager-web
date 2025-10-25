@@ -133,9 +133,15 @@ public function updateStatus($id, Request $request)
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function delete(string $id)
     {
-        //
+ $deleted = Task::destroy($id); // returns number of deleted rows
+
+    if ($deleted) {
+        return response()->json(['success' => true, 'message' => 'Task deleted']);
+    } else {
+        return response()->json(['success' => false, 'message' => 'Task not found'], 404);
+    }
     }
     public function view():View
     {

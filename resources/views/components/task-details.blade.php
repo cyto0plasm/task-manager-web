@@ -1,7 +1,7 @@
 @props(['tasks' => collect(), 'firstTask' => [], 'projects' => []])
 
 <!-- Task Detail Panel -->
-<div class="w-full bg-white rounded-lg shadow-md p-4 sm:p-6 h-fit min-h-[20rem] sm:min-h-[24rem]">
+<div class="w-full bg-white dark:bg-[#222321] rounded-lg shadow-md p-4 sm:p-6 h-fit min-h-[20rem] sm:min-h-[24rem]">
 
     <!-- Skeleton Loader -->
     <div id="taskDetailSkeleton" class="hidden animate-pulse">
@@ -85,7 +85,8 @@
             </div>
 
             <!-- Title -->
-            <h1 class="task-title text-2xl sm:text-3xl font-bold text-gray-800 mb-3 sm:mb-4 break-words">
+            <h1
+                class="task-title text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white mb-3 sm:mb-4 break-words">
                 Task Title
             </h1>
 
@@ -93,7 +94,7 @@
                 <!-- Description -->
                 <div class="mb-4 sm:mb-6">
                     <p id="taskDescription"
-                        class="task-description text-gray-600 text-base sm:text-lg leading-relaxed break-words max-w-full line-clamp-3"
+                        class="task-description text-gray-600 dark:text-gray-300 text-base sm:text-lg leading-relaxed break-words max-w-full line-clamp-3"
                         style="overflow-wrap: anywhere;">
                         Task Description
                     </p>
@@ -106,7 +107,8 @@
                 <!-- Info Cards -->
                 <div class="flex flex-col md:flex-row gap-3 mb-4 sm:mb-6">
                     <!-- Task Details Card -->
-                    <div class="bg-gray-100 rounded-lg p-3 sm:p-4 flex-1 transition-all duration-300 hover:bg-gray-50">
+                    <div
+                        class="bg-gray-100 dark:bg-[#acacac] rounded-lg p-3 sm:p-4 flex-1 transition-all duration-300 hover:bg-gray-50">
                         <h3 class="text-base sm:text-lg font-semibold text-gray-800 mb-2">Task Details</h3>
                         <ul class="space-y-2 text-sm sm:text-base text-gray-600">
                             <li class="flex items-center gap-2">
@@ -130,7 +132,8 @@
                     </div>
 
                     <!-- Dates Card -->
-                    <div class="bg-gray-100 rounded-lg p-3 sm:p-4 flex-1 transition-all duration-300 hover:bg-gray-50">
+                    <div
+                        class="bg-gray-100 dark:bg-[#acacac] rounded-lg p-3 sm:p-4 flex-1 transition-all duration-300 hover:bg-gray-50">
                         <h3 class="text-base sm:text-lg font-semibold text-gray-800 mb-2">Dates</h3>
                         <ul class="space-y-2 text-sm sm:text-base text-gray-600">
                             <li class="flex items-center gap-2">

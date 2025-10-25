@@ -18,11 +18,12 @@
 
 <body class="font-sans text-gray-900 antialiased">
     <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100 dark:bg-gray-900">
-        <button onclick="document.documentElement.classList.toggle('dark');" class="text-white text-lg">dark
-            mode</button>
+        <button class="dark:text-white text-black text-lg ">
+            <x-dark-mode-button></x-dark-mode-button>
+        </button>
         <div>
             <a href="/">
-                <x-application-logo class="w-[130px] h-[60px] fill-current text-gray-500" />
+                <x-application-logo class=" object-cover  w-[220px] fill-current text-gray-500" />
             </a>
         </div>
 
@@ -34,3 +35,21 @@
 </body>
 
 </html>
+{{-- <script>
+    // Load saved theme
+    const theme = localStorage.getItem('theme');
+    if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+    } else if (theme === 'light') {
+        document.documentElement.classList.remove('dark');
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // use system preference on first visit
+        document.documentElement.classList.add('dark');
+    }
+
+    // toggle button logic
+    document.querySelector('button').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    });
+</script> --}}

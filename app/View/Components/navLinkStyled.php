@@ -13,7 +13,7 @@ class navLinkStyled extends Component
      */
     public function __construct( public string $title,
         public string $route,
-        public float $textSize = 21.8)
+        public float $textSize = 21.8,public string $textColor='')
     {
        
     }

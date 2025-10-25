@@ -1,1 +1,1 @@
-<img src="{{ asset('images/toDoList.png') }}" alt="logo" class="{{ $class }}">
+<img src="{{ asset('images/logo4.png') }}" alt="logo" class="{{ $class }}">
