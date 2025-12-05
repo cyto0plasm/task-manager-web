@@ -5,6 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <link rel="icon" href="{{ asset('images/taskly_logo.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <title>@yield('page-name')</title>
 </head>
@@ -18,17 +21,14 @@
     class=" dark:bg-[#1E1F1D] bg-gray-50 font-sans text-slate-700 overflow-x-hidden mx-auto h-screen border-l-1 border-gray-400 relative after:content[''] after:absolute after:top-[50%] after:left-0 after:w-[2px] after:h-[30px] after:bg-gradient-to-r after:from-violet-600 after:to-indigo-600">
 
     <!-- Gray Overlay for Mobile Search -->
-    <div id="searchOverlay" class="hidden fixed inset-0 bg-black/30 z-10 transition-opacity duration-300  opacity-0">
-    </div>
-    <nav class="fixed z-10 bg-[#F3F4F6] dark:bg-[#1E1F1D] w-full">
-        <div
-            class= "  px-[20px] py-[.5rem] flex items-center justify-between lg:justify-around gap-[2rem] relative z-30">
+    <div class="searchOverlay hidden fixed inset-0 bg-black/30 z-10 transition-opacity duration-300  opacity-0"></div>
+    <nav class="sticky top-0 z-10 bg-[#F3F4F6] dark:bg-[#1E1F1D] w-full">
+        <div class="px-[20px] py-[.5rem] flex items-center justify-between lg:justify-around gap-[2rem] relative z-30">
             <!-- Mobile: Search + Burger on left -->
             <div class="flex lg:hidden items-center gap-3">
                 @auth
-
-
-                    <button id="mobileSearchBtn" class="p-2 text-gray-700 hover:text-gray-900">
+                    <button id="mobileSearchBtn"
+                        class="p-2 text-gray-700 hover:text-gray-900 dark:text-white dark:hover:text-gray-300">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                             class="bi bi-search" viewBox="0 0 16 16">
                             <path
@@ -36,7 +36,8 @@
                         </svg>
                     </button>
                 @endauth
-                <button id="mobileNavBtn" class="p-2 text-gray-700 hover:text-gray-900">
+                <button id="mobileNavBtn"
+                    class="p-2 text-gray-700 hover:text-gray-900 dark:text-white dark:hover:text-gray-300">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 6h16M4 12h16M4 18h16">
@@ -45,78 +46,83 @@
                 </button>
             </div>
 
-            <!-- Logo (left on desktop, center on mobile) -->
-            <a href="{{ route('dashboard') }}"
-                class="absolute left-1/2 transform -translate-x-1/2 lg:relative lg:left-auto lg:transform-none">
-
-
-                <img src="{{ asset('images/logo4.png') }}" alt="Logo"
-                    class="absolute  top-[5px] left-[11px]  opacity-0 scale-100 md:opacity-100 md:scale-110 lg:scale-100 transition-all duration-300 ease-in-out
-              min-w-[150px] min-h-[40px] max-w-[150px]">
-
-                <!-- Small Logo (mobile) -->
-                <img src="{{ asset('images/smLogo3.png') }}" alt="smLogo"
-                    class="opacity-100 scale-100 md:opacity-0 md:scale-90 transition-all duration-500 ease-in-out
-              min-w-[50px] min-h-[50px] max-w-[50px]">
+            <!-- Logo (center on mobile, left on desktop) -->
+            <a href="{{ route('dashboard') }}" class="flex items-center justify-center lg:justify-start">
+                <!-- Desktop Logo -->
+                <div class="hidden md:block">
+                    <x-application-logo class="w-[150px] h-[40px]"></x-application-logo>
+                </div>
+                <!-- Mobile Logo -->
+                <img src="{{ asset('images/taskly_logo.svg') }}" alt="Logo"
+                    class="sm:block md:hidden w-[50px] h-[50px]">
             </a>
 
             <!-- Desktop Search (hidden on mobile) -->
             @auth
                 <form id="searchContainer" method="GET"
-                    class="ml-24 hidden lg:flex items-center w-[650px] min-w-[300px] h-[40px] rounded-md cursor-pointerbg-gray-50 border border-gray-300 hover:bg-gray-100 transition-all duration-300dark:bg-slate-800 dark:border-slate-600 dark:hover:bg-slate-700">
+                    class="hidden lg:flex items-center w-[650px] min-w-[300px] h-[40px] rounded-md bg-gray-50 border border-gray-300 hover:bg-gray-100 transition-all duration-300 dark:bg-slate-800 dark:border-slate-600 dark:hover:bg-slate-700">
 
-                    <img src="{{ asset('images/search.svg') }}" alt="search icon"
-                        class="w-[20px] h-[20px] ml-3 opacity-60 dark:opacity-70">
+                    <label for="desktopSearchInput" class="sr-only">Search</label>
 
-                    <input type="text" id="desktopSearchBtn" name="search" placeholder="Search"
-                        class="w-full pl-3 pr-3 bg-transparent outline-none border-none font-medium focus:ring-0
-        text-gray-700 placeholder-gray-500 dark:text-gray-200 dark:placeholder-gray-400">
+                    <div id="desktopSearchBtn" class="flex items-center w-full h-full">
+                        <img src="{{ asset('images/search.svg') }}" alt="search icon"
+                            class="w-[20px] h-[20px] ml-3 opacity-60 dark:opacity-70">
+                        <input type="text" id="desktopSearchInput" name="search" placeholder="Search"
+                            class="w-full pl-3 pr-3 bg-transparent outline-none border-none font-medium focus:ring-0 text-gray-700 placeholder-gray-500 dark:text-gray-200 dark:placeholder-gray-400">
+                    </div>
                 </form>
 
-
-                <!-- Gray Overlay for Mobile Search -->
-                <div id="searchOverlay"
-                    class="hidden fixed inset-0 bg-black/30 z-10 transition-opacity duration-300 opacity-0">
-                </div>
                 <style>
+                    #mobileSearchContainer {
+                        opacity: 0;
+                        transform: translate(-50%, -10px);
+                        transition: opacity 0.3s ease, transform 0.3s ease;
+                    }
+
                     #mobileSearchContainer.search-open {
                         opacity: 1;
                         transform: translate(-50%, 0);
+                        display: flex;
                     }
 
-                    #searchOverlay.overlay-open {
+                    .searchOverlay {
+                        opacity: 0;
+                        transition: opacity 0.3s ease;
+                        display: none;
+                        position: fixed;
+                        inset: 0;
+                        background: rgba(0, 0, 0, 0.5);
+                        z-index: 10;
+                    }
+
+                    .searchOverlay.overlay-open {
                         opacity: 1;
+                        display: block;
                     }
                 </style>
+
                 <!-- Mobile search (hidden by default and on Desktop) -->
                 <div id="mobileSearchContainer"
-                    class="hidden fixed  top-[70px] left-1/2 transform -translate-x-1/2 w-[90%]  items-center rounded-lg bg-white shadow-lg border border-gray-200 z-20 lg:!hidden transition-all duration-300 opacity-0 translate-y-[-10px]">
+                    class="hidden fixed top-[70px] left-1/2 transform -translate-x-1/2 w-[90%] items-center rounded-lg bg-white shadow-lg border border-gray-200 z-20 lg:hidden transition-all duration-300 opacity-0 translate-y-[-10px]">
                     <div class="relative w-full">
-                        <!-- Search Icon -->
                         <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
-
-                        <!-- Search Input -->
                         <input type="text" id="mobileSearchInput" name="search" placeholder="Search projects, tasks..."
                             class="w-full h-[48px] pl-10 pr-10 outline-none text-gray-700 placeholder-gray-400 bg-white rounded-lg focus:ring-1 focus:ring-[#6B3EEA]/20 focus:border-[#6B3EEA] transition-all duration-200">
-
-                        <!-- Clear Button -->
                         <button id="clearSearchBtn"
                             class="hidden absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12">
-                                </path>
+                                    d="M6 18L18 6M6 6l12 12"></path>
                             </svg>
                         </button>
                     </div>
                 </div>
-
-
             @endauth
+
             <!-- Mobile Menu (hidden by default) -->
             <ul id="mobileMenu"
                 class="hidden lg:hidden absolute top-[65px] left-[20px] bg-white border border-gray-200 shadow-lg rounded-md py-2 px-4 z-20 w-[250px]">
@@ -195,7 +201,7 @@
             </ul>
 
             <!-- Desktop Navigation Links -->
-            <ul class="hidden lg:flex gap-6 items-center relative ">
+            <ul class="hidden lg:flex gap-6 items-center relative">
                 <li>
                     <x-nav-link-styled textColor="text-gray-700 dark:text-white" title="Dashboard"
                         route="dashboard" />
@@ -232,64 +238,89 @@
                 </li>
             </ul>
 
-            <!-- Profile Dropdown -->
+            <!-- Right Side: Dark Mode + Profile/Auth -->
             <div class="flex items-center gap-4">
-                <div class="relative flex items-center gap-2 cursor-pointer" id="profileDropdown">
-                    <img src="{{ asset('images/profile.png') }}" alt="profile image"
-                        class="max-w-[40px] h-[40px] rounded-full border-2 border-gray-300 cursor-pointer hover:border-[#FC4F3A] transition-colors duration-300">
-                    <svg id="arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                        stroke-width="2" stroke="currentColor" class="w-4 h-4">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-
-
-                    <ul id="dropdownMenu"
-                        class="absolute top-[120%] right-0 z-10 w-40 bg-white rounded-md shadow-lg border border-gray-200 py-2 px-4 transition-all duration-300 flex flex-col gap-1 opacity-0 invisible">
-                        <a href="{{ route('profile.index') }}"
-                            class="flex items-center gap-2 pl-2 py-2 hover:bg-[#e2e2e2] rounded-lg transition-all duration-200 {{ request()->routeIs('profile.index') ? 'bg-[#e2e2e2] text-[#6B3EEA] font-bold' : '' }}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                fill="currentColor" class="bi bi-person-fill" viewBox="0 0 16 16">
-                                <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6" />
-                            </svg>
-                            <span>profile</span>
-                        </a>
-                        <a href="#"
-                            class="flex items-center gap-2 pl-2 py-2 hover:bg-[#e2e2e2] rounded-lg transition-all duration-200 {{ request()->routeIs('settings.index') ? 'bg-[#e2e2e2] text-[#6B3EEA] font-bold ' : '' }}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                fill="currentColor" class="bi bi-gear-fill" viewBox="0 0 16 16">
-                                <path
-                                    d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z" />
-                            </svg>
-                            <span>Settings</span>
-                        </a>
-                        <a href="#" class="flex items-center justify-center gap-2 mt-2 ">
-
-
-                        </a>
-                        <li
-                            class="flex items-center gap-2 pl-2 py-2 mt-2 hover:underline bg-[#ffffff] text-[#f23333] font-semibold">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                fill="currentColor" class="bi bi-box-arrow-left" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd"
-                                    d="M6 12.5a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v2a.5.5 0 0 1-1 0v-2A1.5 1.5 0 0 1 6.5 2h8A1.5 1.5 0 0 1 16 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 5 12.5v-2a.5.5 0 0 1 1 0z" />
-                                <path fill-rule="evenodd"
-                                    d="M.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L1.707 7.5H10.5a.5.5 0 0 1 0 1H1.707l2.147 2.146a.5.5 0 0 1-.708.708z" />
-                            </svg>
-                            <form action="{{ route('logout') }}" method="POST" class="inline">
-                                @csrf
-                                <button type="submit" class="text-[#f23333] hover:underline">Log Out</button>
-                            </form>
-                        </li>
-                    </ul>
-                </div>
+                <!-- Dark Mode Button -->
                 <x-dark-mode-button></x-dark-mode-button>
+
+                <!-- Guest Auth Button -->
+                @guest
+                    <form action="{{ route('register') }}" method="GET">
+                        <x-button type="submit" text="Join Us"></x-button>
+                    </form>
+                @endguest
+
+                <!-- Profile Dropdown -->
+                @auth
+                    <div class="relative flex items-center gap-2 cursor-pointer" id="profileDropdown">
+                        @if (auth()->user()->profile_photo_path)
+                            <div
+                                class="w-[40px] h-[40px] rounded-full border-2 border-gray-300 overflow-hidden cursor-pointer hover:border-[#FC4F3A] transition-colors duration-300">
+                                <img id="photoPreviewLight"
+                                    src="{{ asset('storage/profile_photos/' . auth()->user()->profile_photo_path) }}"
+                                    class="w-full h-full object-cover">
+                            </div>
+                        @else
+                            <div
+                                class="w-[40px] h-[40px] rounded-full border-2 border-gray-300 overflow-hidden cursor-pointer hover:border-[#FC4F3A] transition-colors duration-300">
+                                <img id="photoPreviewLightNav" src="{{ asset('images/user-black.png') }}"
+                                    class="w-full h-full object-cover dark:hidden">
+                                <img id="photoPreviewDarkNav" src="{{ asset('images/user-blue.png') }}"
+                                    class="w-full h-full object-cover hidden dark:block">
+                            </div>
+                        @endif
+
+
+                        <h3 class="mb-1 dark:text-white text-nowrap hidden lg:block">{{ auth()->user()->name }}</h3>
+
+                        <svg id="arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke-width="2" stroke="currentColor"
+                            class="w-4 h-4 transition-all duration-400 ease-in-out dark:text-white hidden lg:block">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+
+                        <ul id="ProfileMenu"
+                            class="absolute top-[120%] right-0 z-10 w-40 bg-white rounded-md shadow-lg border border-gray-200 py-2 px-4 transition-all duration-300 delay-100 flex flex-col gap-1 opacity-0 invisible">
+                            <a href="{{ route('profile.index') }}"
+                                class="flex items-center gap-2 pl-2 py-2 hover:bg-[#e2e2e2] rounded-lg transition-all duration-200 {{ request()->routeIs('profile.index') ? 'bg-[#e2e2e2] text-[#6B3EEA] font-bold' : '' }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                    fill="currentColor" class="bi bi-person-fill" viewBox="0 0 16 16">
+                                    <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6" />
+                                </svg>
+                                <span>Profile</span>
+                            </a>
+                            <a href=""
+                                class="flex items-center gap-2 pl-2 py-2 hover:bg-[#e2e2e2] rounded-lg transition-all duration-200 {{ request()->routeIs('settings.index') ? 'bg-[#e2e2e2] text-[#6B3EEA] font-bold ' : '' }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                    fill="currentColor" class="bi bi-gear-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z" />
+                                </svg>
+                                <span>Settings</span>
+                            </a>
+
+                            <li
+                                class="flex items-center gap-2 pl-2 py-2 hover:underline bg-[#ffffff] text-[#f23333] font-semibold">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                    fill="currentColor" class="bi bi-box-arrow-left" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd"
+                                        d="M6 12.5a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v2a.5.5 0 0 1-1 0v-2A1.5 1.5 0 0 1 6.5 2h8A1.5 1.5 0 0 1 16 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 5 12.5v-2a.5.5 0 0 1 1 0z" />
+                                    <path fill-rule="evenodd"
+                                        d="M.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L1.707 7.5H10.5a.5.5 0 0 1 0 1H1.707l2.147 2.146a.5.5 0 0 1-.708.708z" />
+                                </svg>
+                                <form action="{{ route('logout') }}" method="POST" class="inline mb-1">
+                                    @csrf
+                                    <button type="submit" class="text-[#ed4a4a] hover:underline">Log Out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                @endauth
             </div>
-
-
         </div>
     </nav>
 
-    <main class="pt-24"> <!-- or pt-16, pt-20 depending on nav height -->
+    <main class="">
         @yield('main')
     </main>
 
@@ -388,9 +419,9 @@
             /* darker on hover (gray-600) */
         }
     </style>
-    <script src="{{ asset('js/nav_Helper.js') }}"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
+    {{-- <script defer src="{{ asset('js/nav/nav_Helper.js') }}"></script> --}}
+    <script type="module" src="{{ asset('js/nav/MenuHelper.js') }}" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 
 </body>
 

@@ -3,44 +3,79 @@ document.addEventListener("DOMContentLoaded", () => {
     const leftBtn = document.getElementById("scrollLeft");
     const rightBtn = document.getElementById("scrollRight");
 
-    if (!container || !leftBtn || !rightBtn)
-        return console.warn("Scroll controls missing");
+    if (!container || !leftBtn || !rightBtn) {
+        console.warn("Scroll controls missing");
+        return;
+    }
 
-    const SCROLL_AMOUNT = Math.round(container.clientWidth * 0.6);
     const SCROLL_DURATION = 400; // milliseconds
+    const DISABLE_CLASSES = ["opacity-40", "pointer-events-none"];
+    let isScrolling = false;
+    let animationFrameId;
 
-    function smoothScrollBy(distance) {
-        const start = container.scrollLeft;
+    // -----------------------------
+    // Helper: Get total width of one card including gap
+    // -----------------------------
+    function getCardWidth() {
+        const firstCard = container.querySelector(":scope > *");
+        if (!firstCard) return 0;
+
+        const gap = parseFloat(getComputedStyle(container).gap) || 0;
+        return firstCard.offsetWidth + gap;
+    }
+
+    // -----------------------------
+    // Smoothly scroll container by a distance
+    // -----------------------------
+    function smoothScroll(distance) {
+        if (isScrolling) cancelAnimationFrame(animationFrameId);
+        isScrolling = true;
+
+        const startScroll = container.scrollLeft;
         const startTime = performance.now();
 
         function step(currentTime) {
             const elapsed = currentTime - startTime;
             const progress = Math.min(elapsed / SCROLL_DURATION, 1);
-            const ease = 0.5 - Math.cos(progress * Math.PI) / 2;
-            container.scrollLeft = start + distance * ease;
+            const ease = 0.5 - Math.cos(progress * Math.PI) / 2; // easeInOut
+            container.scrollLeft = startScroll + distance * ease;
 
-            if (progress < 1) requestAnimationFrame(step);
+            if (progress < 1) {
+                animationFrameId = requestAnimationFrame(step);
+            } else {
+                isScrolling = false;
+                updateScrollButtons();
+            }
         }
 
-        requestAnimationFrame(step);
+        animationFrameId = requestAnimationFrame(step);
     }
 
-    leftBtn.addEventListener("click", () => smoothScrollBy(-SCROLL_AMOUNT));
-    rightBtn.addEventListener("click", () => smoothScrollBy(SCROLL_AMOUNT));
+    // -----------------------------
+    // Enable/disable scroll buttons at edges
+    // -----------------------------
+    function updateScrollButtons() {
+        const atStart = container.scrollLeft <= 0;
+        const atEnd =
+            container.scrollLeft >=
+            container.scrollWidth - container.clientWidth - 1;
 
-    const updateButtons = () => {
-        leftBtn.classList.toggle(
-            "opacity-40 pointer-events-none",
-            container.scrollLeft <= 0
-        );
-        const maxScroll = container.scrollWidth - container.clientWidth - 1;
-        rightBtn.classList.toggle(
-            "opacity-40 pointer-events-none",
-            container.scrollLeft >= maxScroll
-        );
-    };
+        DISABLE_CLASSES.forEach((cls) => {
+            leftBtn.classList.toggle(cls, atStart);
+            rightBtn.classList.toggle(cls, atEnd);
+        });
+    }
 
-    container.addEventListener("scroll", updateButtons);
-    window.addEventListener("resize", updateButtons);
-    updateButtons();
+    // -----------------------------
+    // Event handlers
+    // -----------------------------
+    leftBtn.addEventListener("click", () => smoothScroll(-getCardWidth()));
+    rightBtn.addEventListener("click", () => smoothScroll(getCardWidth()));
+    container.addEventListener("scroll", updateScrollButtons);
+    window.addEventListener("resize", updateScrollButtons);
+
+    // -----------------------------
+    // Initialize buttons on load
+    // -----------------------------
+    updateScrollButtons();
 });

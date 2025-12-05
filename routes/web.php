@@ -19,17 +19,19 @@ Route::get('/', function () {
 
 Route::middleware('auth')->group(function () {
    
-    Route::get('/profileindex', [ProfileController::class, 'index'])->name('profile.index');
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
+   Route::post('/profile/photo', [ProfileController::class, 'updateProfilePhoto'])
+        ->name('profile.photo.update');
+        Route::post('profile/photo/delete',[ProfileController::class,"removeProfilePhoto"])->name('profile.photo.delete');
+    });
 
 
 Route::prefix('projects')->middleware('auth')->group(function () {
     Route::get('/', [ProjectController::class, 'index'])->name('projects.index');
     Route::get('/create', [ProjectController::class, 'create'])->name('projects.create');
-    Route::put('/store', [ProjectController::class, 'store'])->name('projects.store');
+    Route::post('/store', [ProjectController::class, 'store'])->name('projects.store');
     Route::post('/show', [ProjectController::class, 'show'])->name('projects.show');
     Route::get('/edit/{id}', [ProjectController::class, 'edit'])->name('projects.edit');
     Route::patch('/update/{id}', [ProjectController::class, 'update'])->name('projects.update');
@@ -40,8 +42,9 @@ Route::prefix('projects')->middleware('auth')->group(function () {
 Route::prefix('tasks')->middleware('auth')->group(function () {
     Route::get('/', [TaskController::class, 'index'])->name('tasks.index');
     Route::get('/create', [TaskController::class, 'create'])->name('tasks.create');
-    Route::put('/store', [TaskController::class, 'store'])->name('tasks.store');
+    Route::post('/store', [TaskController::class, 'store'])->name('tasks.store');
     Route::get('/show/{id}', [TaskController::class, 'show'])->name('tasks.show');
+    Route::post('/show', [ProjectController::class, 'show'])->name('projects.show');
     Route::get('/edit/{id}', [TaskController::class, 'edit'])->name('tasks.edit');
     Route::patch('/update/{id}', [TaskController::class, 'update'])->name('tasks.update');
     Route::delete('/delete/{id}', [TaskController::class, 'delete'])->name('tasks.delete');

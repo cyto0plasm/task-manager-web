@@ -12,7 +12,7 @@
     <div class="fixed bottom-8 right-8 z-50">
         {{-- Options Menu --}}
         <div id="fab-menu" class="hidden absolute bottom-20 right-0 flex flex-col gap-3 mb-2">
-            <button onclick="openModal('project-modal'); toggleFabMenu(false)"
+            <button data-fab-toggle data-modal-open="project-modal"
                 class="flex items-center gap-3 bg-white text-gray-700 px-5 py-3 rounded-full shadow-lg hover:shadow-xl hover:bg-gray-50 transition-all whitespace-nowrap font-medium">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#6b3eea]" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -22,7 +22,7 @@
                 New Project
             </button>
 
-            <button onclick="openModal('task-modal'); toggleFabMenu(false)"
+            <button data-fab-toggle data-modal-open="task-modal"
                 class="flex items-center gap-3 bg-white text-gray-700 px-5 py-3 rounded-full shadow-lg hover:shadow-xl hover:bg-gray-50 transition-all whitespace-nowrap font-medium">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#10B981]" fill="none"
                     viewBox="0 0 24 24" stroke="currentColor">
@@ -34,7 +34,7 @@
         </div>
 
         {{-- Main FAB Button --}}
-        <button onclick="toggleFabMenu()" id="fab-btn"
+        <button data-fab-toggle id="fab-btn"
             class="bg-[#6b3eea] text-white p-4 rounded-full shadow-xl hover:bg-[#6935f7] hover:shadow-2xl active:bg-[#6335e0] transition-all duration-200">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor">
@@ -66,7 +66,6 @@
 
                 <form action="{{ $taskAction }}" method="POST" class="space-y-3">
                     @csrf
-                    @method('PUT')
                     <div id="form">
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Task Title</label>
@@ -103,7 +102,7 @@
                             <div class="w-1/2">
                                 <label for="status"
                                     class="block text-sm font-semibold text-gray-700 mb-2">Status</label>
-                                <select name="status" id="status"
+                                <select name="status" id="task_status"
                                     class="w-full px-4 py-3 border-[#4cd9aa] rounded-xl focus:ring-2 focus:ring-[#4cd9aa] focus:border-none">
                                     <option value="pending">Pending</option>
                                     <option value="in_progress">In Progress</option>
@@ -142,31 +141,39 @@
 
                             <!-- Project list -->
                             <ul class="project-list mt-2 flex-1 max-h-full overflow-y-auto pr-2 space-y-1">
-                                @forelse ($projects as $project)
-                                    <label class="block cursor-pointer">
-                                        <input type="radio" name="project_id" value="{{ $project->id }}"
-                                            class="hidden peer" />
-                                        <li
-                                            class="list-none px-2 py-3 rounded-md hover:bg-gray-100 transition-all duration-200 truncate peer-checked:bg-[#6B3EEA] peer-checked:text-white">
-                                            {{ $project->name }}
+                                @if ($projects->isNotEmpty())
+                                    @foreach ($projects as $project)
+                                        <li class="list-none">
+                                            <label class="block cursor-pointer">
+                                                <input type="radio" name="project_id" value="{{ $project->id }}"
+                                                    class="hidden peer" />
+                                                <span
+                                                    class="px-2 py-3 block rounded-md hover:bg-gray-100 transition-all duration-200 truncate peer-checked:bg-[#6B3EEA] peer-checked:text-white">
+                                                    {{ $project->name }}
+                                                </span>
+                                            </label>
                                         </li>
-                                    </label>
-                                @empty
+                                    @endforeach
+                                @else
                                     <li class="list-none px-2 py-3 text-gray-500 italic">
                                         You don’t have Projects Yet
-                                        <button class="text-[#6B3EEA] underline"
-                                            onclick="openModal('project-modal'); toggleFabMenu(false)">
+                                        <button class="text-[#6B3EEA] underline" data-fab-toggle
+                                            data-modal-open="project-modal">
                                             Create Your First Project
                                         </button>
                                     </li>
-                                @endforelse
-                            </ul>
+                                @endif
 
-                            <!-- Footer button -->
-                            <div class="pt-3  border-t border-gray-200">
-                                <x-a onclick="openModal('project-modal'); toggleFabMenu(false)" text="Create Project"
-                                    class="text-center w-full "></x-a>
-                            </div>
+
+
+                                <!-- Footer button -->
+                                @if ($projects->isNotEmpty())
+                                    <div class="pt-3  border-t border-gray-200">
+                                        <x-a data-fab-toggle data-modal-open="project-modal" text="Create Project"
+                                            class="text-center w-full "></x-a>
+                                    </div>
+                                @endif
+
                         </div>
 
                     </div>
@@ -209,7 +216,6 @@
                 <form action="{{ $projectAction }}" method="POST" class="space-y-3">
 
                     @csrf
-                    @method('PUT')
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-2">Project Title</label>
                         <input type="text" name="name" required
@@ -240,7 +246,7 @@
                     <!-- Status -->
                     <div class="w-1/2">
                         <label for="status" class="block text-sm font-semibold text-gray-700 mb-2">Status</label>
-                        <select name="status" id="status"
+                        <select name="status" id="project_status"
                             class="w-full px-4 py-3 border-[#6b3eea] rounded-xl focus:ring-2 focus:ring-[#6b3eea] focus:border-none">
                             <option value="pending">Pending</option>
                             <option value="in_progress">In Progress</option>
@@ -265,7 +271,8 @@
 
 </div>
 
-<script src="{{ asset('js/tasks/editTask.js') }}"></script>
+<script type="module" src="{{ asset('js/tasks/TaskModal.js') }}"></script>
+<script type="module" src="{{ asset('js/utils/modal.js') }}"></script>
 
 <style>
     #task-window::-webkit-scrollbar {

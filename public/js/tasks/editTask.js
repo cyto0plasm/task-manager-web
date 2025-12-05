@@ -88,10 +88,3 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
-//code for task moadl to open fab menu
-function toggleFabMenu(force = null) {
-    const menu = document.getElementById("fab-menu");
-    if (force === true) menu.classList.remove("hidden");
-    else if (force === false) menu.classList.add("hidden");
-    else menu.classList.toggle("hidden");
-}

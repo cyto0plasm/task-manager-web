@@ -14,9 +14,9 @@ function closeAllMenus() {
     // Close profile dropdown
     if (menuState.profile) {
         document
-            .getElementById("dropdownMenu")
+            .getElementById("ProfileMenu")
             .classList.add("opacity-0", "invisible");
-        document.getElementById("arrow").classList.remove("rotate-180");
+
         menuState.profile = false;
     }
 
@@ -41,7 +41,7 @@ function closeAllMenus() {
 
 // Profile Dropdown
 const profileDropDown = document.getElementById("profileDropdown");
-const dropdownMenu = document.getElementById("dropdownMenu");
+const ProfileMenu = document.getElementById("ProfileMenu");
 const arrow = document.getElementById("arrow");
 
 profileDropDown.addEventListener("click", (e) => {
@@ -54,10 +54,13 @@ profileDropDown.addEventListener("click", (e) => {
     } else {
         // Close other menus first, then open profile
         closeAllMenus();
-        dropdownMenu.classList.remove("opacity-0", "invisible");
+        ProfileMenu.classList.remove("opacity-0", "invisible");
         arrow.style.transform = "rotate(180deg)";
         menuState.profile = true;
     }
+});
+ProfileMenu.addEventListener("click", (e) => {
+    e.stopPropagation();
 });
 
 // Mobile Nav
@@ -78,21 +81,30 @@ mobileNavBtn.addEventListener("click", (e) => {
     }
 });
 //desktop search
-const desktopSearchBtn = document.getElementById("desktopSearchBtn");
-desktopSearchBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
+document.addEventListener("DOMContentLoaded", () => {
+    const desktopSearchBtn = document.getElementById("desktopSearchBtn");
+    const desktopSearchInput = document.getElementById("desktopSearchInput");
 
-    if (menuState.mobileSearch) {
-        closeMobileSearch();
-    } else {
-        closeAllMenus();
-        openMobileSearch();
-    }
+    desktopSearchBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+
+        // Open mobile search if not already open
+        if (menuState.mobileSearch) {
+            closeMobileSearch();
+        } else {
+            closeAllMenus();
+            openMobileSearch();
+        }
+
+        // Focus input inside the wrapper
+        desktopSearchInput.focus();
+    });
 });
+
 // Mobile Search Toggle with Overlay
 const mobileSearchBtn = document.getElementById("mobileSearchBtn");
 const mobileSearchContainer = document.getElementById("mobileSearchContainer");
-const searchOverlay = document.getElementById("searchOverlay");
+const searchOverlay = document.querySelector(".searchOverlay");
 
 mobileSearchBtn.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -108,8 +120,6 @@ mobileSearchBtn.addEventListener("click", (e) => {
 searchOverlay.addEventListener("click", () => {
     closeMobileSearch();
 });
-
-// NEW FUNCTIONS:
 
 function openMobileSearch() {
     mobileSearchContainer.classList.remove("hidden");
@@ -165,7 +175,7 @@ searchOverlay.addEventListener("click", () => {
 document.addEventListener("click", (e) => {
     const clickedOutside =
         !profileDropDown.contains(e.target) &&
-        !dropdownMenu.contains(e.target) &&
+        !ProfileMenu.contains(e.target) &&
         !mobileNavBtn.contains(e.target) &&
         !navBtns.contains(e.target) &&
         !mobileSearchBtn.contains(e.target) &&

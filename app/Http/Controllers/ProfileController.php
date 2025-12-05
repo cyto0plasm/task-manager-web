@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -15,6 +16,7 @@ class ProfileController extends Controller
     {
         return view('profile.profile', [
             'user' => $request->user(),
+            'request' => $request
         ]);
     }
     /**
@@ -33,6 +35,7 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
+        // dd($request);
         $request->user()->fill($request->validated());
 
         if ($request->user()->isDirty('email')) {
@@ -41,7 +44,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('profile.index')->with('status', 'profile-updated');
     }
 
     /**
@@ -64,4 +67,46 @@ class ProfileController extends Controller
 
         return Redirect::to('/');
     }
+
+public function updateProfilePhoto(Request $request)
+{
+    $request->validate([
+        'profile_photo' => 'nullable|image|max:2048', // optional
+    ]);
+/** @var \App\Models\User $user */
+    $user = Auth::user();
+
+    if ($request->hasFile('profile_photo')) {
+        $file = $request->file('profile_photo');
+
+        // Delete old photo if exists
+        if ($user->profile_photo && Storage::disk('public')->exists('profile_photos/' . $user->profile_photo)) {
+            Storage::disk('public')->delete('profile_photos/' . $user->profile_photo);
+        }
+
+        // Store new photo
+        $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+        $file->storeAs('profile_photos', $filename, 'public');
+
+        // Save filename in DB
+        $user->profile_photo_path = $filename;
+        $user->save();
+
+        return back()->with('success', 'Profile picture updated!');
+    }
+
+    return back()->with('error', 'No file uploaded.');
+}
+
+public function RemoveProfilePhoto(){
+   /** @var \App\Models\User $user */ 
+    $user=Auth::user();
+    if($user->profile_photo_path && Storage::disk('public')->exists('profile_photo/'.$user->profile_photo_path)){
+        Storage::disk('public')->delete('profile_photo/'.$user->profile_photo_path);
+    }
+    $user->profile_photo_path=null;
+    $user->save();
+    return back()->with('success',"profile picture removed");
+}
+
 }

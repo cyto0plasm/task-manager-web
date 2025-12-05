@@ -3,7 +3,7 @@
 
 @section('main')
     <section id="mainSection"
-        class="relative flex flex-col lg:flex-row lg:justify-start lg:items-start gap-4  md:gap-6 min-h-screen p-3 sm:p-4 md:p-6">
+        class="relative  flex flex-col lg:flex-row lg:justify-start lg:items-start gap-4  md:gap-6 min-h-screen p-3  sm:p-4 md:p-6">
 
         <!-- Flash Message -->
         <div id="flash-message"
@@ -11,7 +11,7 @@
         </div>
 
         <!-- Task List Component -->
-        <div class="w-full lg:w-auto lg:sticky lg:top-6">
+        <div class="w-full lg:w-auto lg:sticky lg:top-20">
             <x-task-list :tasks="$tasks" :taskStatusDoneCount="$taskStatusDoneCount" :taskStatusPendingCount="$taskStatusPendingCount" :taskStatusProgressCount="$taskStatusProgressCount">
             </x-task-list>
         </div>
@@ -22,7 +22,8 @@
             </x-task-details>
         </div>
 
-        <!-- Task Modal -->
+        <!-- Task Model -->
+        {{-- @dd($projects) --}}
         <x-task-model :projects="$projects" />
         <x-edit-task :projects="$projects" :tasks="$tasks"></x-edit-task>
     </section>

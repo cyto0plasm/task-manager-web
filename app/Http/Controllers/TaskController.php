@@ -4,38 +4,42 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Task;
+use App\Services\TaskService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class TaskController extends Controller
 {
+     protected TaskService $taskService;
+
+    public function __construct(TaskService $taskService)
+    {
+        $this->taskService = $taskService;
+    }
     /**
      * Display a listing of the resource.
      */
-    public function index():View
+   public function index()
     {
-        // $tasks=Task::all();
-         $tasks = Task::with('project')->orderBy('position')->get();
-        $projects = Project::all();
+        $userId = Auth::id();
 
-        $firstTask =$tasks->first();
+        $tasks = $this->taskService->getUserTasks($userId);
+        
+        $projects = $this->taskService->getUserProjects($userId);
+        $statusCounts = $this->taskService->getTaskStatusCounts($userId);
 
-        $taskStatusDoneCount=$tasks->where('status','done')->count();
-        $taskStatusProgressCount=$tasks->where('status','in_progress')->count();
-        $taskStatusPendingCount=$tasks->where('status','pending')->count();
-       
-       
-        return view('Task.tasksIndex',[
-            'tasks'=>$tasks,
-            'firstTask'=>$firstTask ,
-            'projects'=>$projects,
-            'taskStatusDoneCount'=>$taskStatusDoneCount,
-            'taskStatusProgressCount'=>$taskStatusProgressCount,
-            'taskStatusPendingCount'=>$taskStatusPendingCount
-
+        return view('Task.tasksIndex', [
+            'tasks' => $tasks,
+            'firstTask' => $tasks->first(),
+            'projects' => $projects,
+            'taskStatusDoneCount' => $statusCounts['done'],
+            'taskStatusProgressCount' => $statusCounts['in_progress'],
+            'taskStatusPendingCount' => $statusCounts['pending'],
         ]);
     }
+
 
     /**
      * Show the form for creating a new resource.
@@ -48,7 +52,7 @@ class TaskController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-  public function store(Request $request)
+public function store(Request $request)
 {
     $validated = $request->validate([
         'title'       => 'required|string|max:255',
@@ -59,28 +63,49 @@ class TaskController extends Controller
         'project_id'  => 'nullable|exists:projects,id',
     ]);
 
-    // Add creator_id manually (current logged in user)
-    $validated['creator_id'] =  Auth::id();
-//  dd($validated);
-    Task::create($validated);
+    try {
+        $task = Task::create(array_merge($validated, ['creator_id' => Auth::id()]));
 
-    return redirect()->route('tasks.index');
+        // Render task List Blade component as HTML
+        $taskHtml = view('components.task-button', [
+            'state'  => $task->status,
+            'title'  => $task->title,
+            'taskId' => $task->id,
+            'url'    => route('tasks.show', $task->id),
+        ])->render();
+
+        return response()->json([
+            'success'  => true,
+            'message'  => 'Task created successfully',
+            'taskHtml' => $taskHtml,
+        ]);
+
+    } catch (\Exception $e) {
+        Log::error('Task creation failed', ['error' => $e->getMessage()]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to create task',
+        ], 500);
+    }
 }
+
 
 
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
-    {
-       $task = Task::with('project')->find($id);
-
-    if ($task && $task->project) {
-        $task->project_name = $task->project->name; // Add convenience field
-    }
+   public function show(int $id, TaskService $taskService)
+{
+    try {
+        $task = $taskService->getTaskById($id, Auth::id());
+        
         return response()->json($task);
+    } catch (\Exception $e) {
+        return response()->json(['error' => $e->getMessage()], 404);
     }
+}
 
     /**
      * Show the form for editing the specified resource.

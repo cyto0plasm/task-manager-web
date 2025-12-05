@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Project extends Model
 {
-        protected $fillable = [
+    protected $fillable = [
         'name',
         'description',
         'start_date',
@@ -14,12 +14,29 @@ class Project extends Model
         'status',
         'creator_id',
     ];
+
     protected $casts = [
-    'start_date' => 'date',
-    'end_date' => 'date',
-];
-public function tasks()
-{
-    return $this->hasMany(Task::class, 'project_id');
-}
+        'start_date' => 'date',
+        'end_date' => 'date',
+    ];
+
+    //  Each project has many tasks
+    public function tasks()
+    {
+        return $this->hasMany(Task::class, 'project_id');
+    }
+
+    //  The user who created / owns the project
+    public function owner()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    //  Many users can collaborate on the same project
+    public function collaborators()
+    {
+        return $this->belongsToMany(User::class, 'project_user')
+                    ->withPivot('role')
+                    ->withTimestamps();
+    }
 }

@@ -16,11 +16,11 @@
                 scrollbar-width: none;
             }
         </style>
-        <div class="relative mx-auto ">
+        <div class="relative mx-auto  ">
 
             <!-- Scrollable Cards -->
             <section id="total_cards"
-                class="flex gap-4 overflow-x-auto flex-nowrap px-10 py-4 no-scrollbar scroll-smooth snap-x snap-mandatory">
+                class="flex gap-4 overflow-x-auto flex-nowrap px-10 py-4 no-scrollbar scroll-smooth snap-x snap-mandatory pt-20  ">
                 <x-cards.dashboard-card title="Total Projects" description="Count of your projects" :number="$totalProjects ?? 0"
                     color="indigo" href="{{ route('projects.index') }}" type="projects" />
 
@@ -41,7 +41,7 @@
             </section>
 
             <!-- Scroll Buttons - Bottom Center -->
-            <div class="flex justify-center gap-3 mt-4 pb-4">
+            <div class="flex justify-center gap-3 mt-1 pb-4">
                 <!-- Left Scroll Button -->
                 <button id="scrollLeft"
                     class="bg-gray-800/60 dark:bg-gray-400 dark:text-black text-white p-2 rounded-full hover:bg-gray-800 dark:hover:bg-gray-300 transition">
@@ -89,7 +89,7 @@
             }
         </style>
         <section
-            class="hero-pattern flex flex-col-reverse lg:flex-row items-center justify-between gap-10 lg:gap-16 min-h-[100vh] bg-gray-100 dark:bg-gray-800 px-6 py-16 lg:px-16">
+            class="hero-pattern flex flex-col-reverse lg:flex-row items-center justify-center gap-3 lg:gap-3 min-h-[100vh] bg-gray-100 dark:bg-gray-800 lg:px-[6rem]">
             <div
                 class="absolute top-20 left-10 w-32 h-32 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse">
             </div>
@@ -109,9 +109,9 @@
                     clarity and confidence. </p>
                 <div class="flex flex-col items-center lg:items-start">
                     <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 text-nowrap">
-                        <a href="{{ route('register') }}"
+                        <a href="{{ route('login') }}"
                             class="  inline-flex items-center justify-center px-14 py-3 text-lg bg-[#7433ed] font-semibold hover:bg-[#7B4DD3] hover:scale-[1.02] transition-all duration-200 text-white rounded-xl shadow-lg">
-                            Get Started
+                            Continue where you left
                         </a>
 
                         <a href="#See_How_It_Works"
