@@ -1,58 +1,72 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ProjectController;
-use App\Http\Controllers\TaskController;
+use App\Http\Controllers\dashboard\DashboardController;
+use App\Http\Controllers\Profile\ProfileController;
+use App\Http\Controllers\Projects\ProjectController;
+use App\Http\Controllers\Tasks\TaskController;
+use App\Http\Controllers\ValidationController;
+use App\Http\Middleware\PreventBackHistory;
+use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Mail\EmailVerifiy;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
-// Route::get('/', function () {
-//     return view('welcome');
-// });
+// Dashboard route
+Route::middleware(['guest', PreventBackHistory::class])->get('/', [DashboardController::class,'guestView'])->name('dashboard.guest');
 
 
-// Route::get('/', function () {
-//     return view('dashboard');
-// })->middleware(['auth', 'verified'])->name('dashboard');
-Route::get('/', function () {
-    return view('dashboard');
-})->name('dashboard');
+// Group routes that require auth + verified email
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'authView'])
+        ->name('dashboard.auth');
 
-Route::middleware('auth')->group(function () {
-   
-    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-   Route::post('/profile/photo', [ProfileController::class, 'updateProfilePhoto'])
-        ->name('profile.photo.update');
-        Route::post('profile/photo/delete',[ProfileController::class,"removeProfilePhoto"])->name('profile.photo.delete');
+    // Profile routes
+    Route::prefix('profile')->group(function () {
+        Route::get('/', [ProfileController::class, 'index'])->name('profile.index');
+        Route::patch('/', [ProfileController::class, 'update'])->name('profile.update');
+        Route::delete('/', [ProfileController::class, 'destroy'])->name('profile.destroy');
+        Route::post('/photo', [ProfileController::class, 'updateProfilePhoto'])->name('profile.photo.update');
+        Route::post('/photo/delete', [ProfileController::class, 'removeProfilePhoto'])->name('profile.photo.delete');
+    });
+    //General Routes Protected
+
+    // Task routes
+    Route::prefix('tasks')->group(function () {
+        Route::get('/', [TaskController::class, 'index'])->name('tasks.index');
+        Route::get('/json/all', [TaskController::class, 'allTasksJson'])->name('tasks.jsonAll');
+        Route::get('/create', [TaskController::class, 'create'])->name('tasks.create');
+        Route::post('/store', [TaskController::class, 'store'])->name('tasks.store');
+        Route::get('/show/{id}', [TaskController::class, 'show'])->name('tasks.show');
+        Route::get('/edit/{id}', [TaskController::class, 'edit'])->name('tasks.edit');
+        Route::patch('/update/{id}', [TaskController::class, 'update'])->name('tasks.update');
+        Route::delete('/delete/{id}', [TaskController::class, 'destroy'])->name('tasks.delete');
+        Route::get('/view', [TaskController::class, 'view'])->name('tasks.view');
+        Route::patch('/status-update/{id}', [TaskController::class, 'updateStatus'])->name('tasks.status-update');
+        Route::post('/reorder', [TaskController::class, 'reorder'])->name('tasks.reorder');
     });
 
 
-Route::prefix('projects')->middleware('auth')->group(function () {
-    Route::get('/', [ProjectController::class, 'index'])->name('projects.index');
-    Route::get('/create', [ProjectController::class, 'create'])->name('projects.create');
-    Route::post('/store', [ProjectController::class, 'store'])->name('projects.store');
-    Route::post('/show', [ProjectController::class, 'show'])->name('projects.show');
-    Route::get('/edit/{id}', [ProjectController::class, 'edit'])->name('projects.edit');
-    Route::patch('/update/{id}', [ProjectController::class, 'update'])->name('projects.update');
-    Route::delete('/delete/{id}', [ProjectController::class, 'delete'])->name('projects.delete');
+    // Project routes
+    Route::prefix('projects')->group(function () {
+        Route::get('/', [ProjectController::class, 'index'])->name('projects.index');
+        Route::get('/create', [ProjectController::class, 'create'])->name('projects.create');
+        Route::post('/store', [ProjectController::class, 'store'])->name('projects.store');
+        Route::post('/show', [ProjectController::class, 'show'])->name('projects.show');
+        Route::get('/edit/{id}', [ProjectController::class, 'edit'])->name('projects.edit');
+        Route::patch('/update/{id}', [ProjectController::class, 'update'])->name('projects.update');
+        Route::delete('/delete/{id}', [ProjectController::class, 'delete'])->name('projects.delete');
+        Route::get('/view', [ProjectController::class, 'view'])->name('projects.view');
+    });
 
-    Route::get('/view', [ProjectController::class, 'view'])->name('projects.view');
+
 });
-Route::prefix('tasks')->middleware('auth')->group(function () {
-    Route::get('/', [TaskController::class, 'index'])->name('tasks.index');
-    Route::get('/create', [TaskController::class, 'create'])->name('tasks.create');
-    Route::post('/store', [TaskController::class, 'store'])->name('tasks.store');
-    Route::get('/show/{id}', [TaskController::class, 'show'])->name('tasks.show');
-    Route::post('/show', [ProjectController::class, 'show'])->name('projects.show');
-    Route::get('/edit/{id}', [TaskController::class, 'edit'])->name('tasks.edit');
-    Route::patch('/update/{id}', [TaskController::class, 'update'])->name('tasks.update');
-    Route::delete('/delete/{id}', [TaskController::class, 'delete'])->name('tasks.delete');
-    
-    Route::get('/view', [TaskController::class, 'view'])->name('tasks.view');
-    Route::patch('/status-update/{id}', [TaskController::class, 'updateStatus'])->name('tasks.updateStatus');
-    Route::post('/reorder', [TaskController::class, 'reorder'])->name('tasks.reorder');
 
+
+
+// Test email (no middleware required)
+Route::get('/testemail', function () {
+    $name = "John Doe";
+    Mail::to('yousifzaki017@gmail.com')->send(new EmailVerifiy($name));
 });
 
 require __DIR__.'/auth.php';

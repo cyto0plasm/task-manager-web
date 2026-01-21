@@ -1,5 +1,19 @@
     @props(['state', 'title' => 'no title', 'url' => '#', 'taskId' => null])
+    <style>
+        /* Light mode */
+        .task-item.active {
+            background-color: #f3f4f6;
+            border-left: #39de96 3px solid;
+            border-radius: 5px 0px 0px 5px;
+        }
 
+        /* Dark mode */
+        .dark .task-item.active {
+            background-color: #1e293b;
+            border-left: #39de96 3px solid;
+            border-radius: 5px 0px 0px 5px;
+        }
+    </style>
     <li
         {{ $attributes->merge([
             'id' => "task-{$taskId}",
@@ -45,7 +59,7 @@
                     class="z-10 opacity-0  group-hover:opacity-100    transition-opacity duration-150 p-2 bg-transparent ">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" onclick="event.stopPropagation();">
+                    <button type="button" class="delete-task-btn p-2">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22">
                             <defs>
                                 <linearGradient id="grayGradient" x1="0%" y1="0%" x2="100%"

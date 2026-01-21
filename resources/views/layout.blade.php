@@ -9,6 +9,7 @@
 
     <link rel="icon" href="{{ asset('images/taskly_logo.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/js/utils/toolTip.js'])
     <title>@yield('page-name')</title>
 </head>
 <style>
@@ -19,7 +20,7 @@
 
 <body
     class=" dark:bg-[#1E1F1D] bg-gray-50 font-sans text-slate-700 overflow-x-hidden mx-auto h-screen border-l-1 border-gray-400 relative after:content[''] after:absolute after:top-[50%] after:left-0 after:w-[2px] after:h-[30px] after:bg-gradient-to-r after:from-violet-600 after:to-indigo-600">
-
+    <x-loader></x-loader>
     <!-- Gray Overlay for Mobile Search -->
     <div class="searchOverlay hidden fixed inset-0 bg-black/30 z-10 transition-opacity duration-300  opacity-0"></div>
     <nav class="sticky top-0 z-10 bg-[#F3F4F6] dark:bg-[#1E1F1D] w-full">
@@ -47,7 +48,7 @@
             </div>
 
             <!-- Logo (center on mobile, left on desktop) -->
-            <a href="{{ route('dashboard') }}" class="flex items-center justify-center lg:justify-start">
+            <a href="{{ route('dashboard.auth') }}" class="flex items-center justify-center lg:justify-start">
                 <!-- Desktop Logo -->
                 <div class="hidden md:block">
                     <x-application-logo class="w-[150px] h-[40px]"></x-application-logo>
@@ -127,7 +128,7 @@
             <ul id="mobileMenu"
                 class="hidden lg:hidden absolute top-[65px] left-[20px] bg-white border border-gray-200 shadow-lg rounded-md py-2 px-4 z-20 w-[250px]">
                 <li>
-                    <a href="{{ route('dashboard') }}"
+                    <a href="{{ route('dashboard.auth') }}"
                         class="block py-2 px-3 text-[1rem] font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded {{ request()->routeIs('dashboard') ? 'text-[#FC4F3A] bg-gray-100' : '' }}">
                         Home
                     </a>
@@ -204,7 +205,7 @@
             <ul class="hidden lg:flex gap-6 items-center relative">
                 <li>
                     <x-nav-link-styled textColor="text-gray-700 dark:text-white" title="Dashboard"
-                        route="dashboard" />
+                        route="dashboard.auth" />
                 </li>
 
                 <!-- Projects Dropdown -->
@@ -419,8 +420,9 @@
             /* darker on hover (gray-600) */
         }
     </style>
-    {{-- <script defer src="{{ asset('js/nav/nav_Helper.js') }}"></script> --}}
-    <script type="module" src="{{ asset('js/nav/MenuHelper.js') }}" defer></script>
+    @vite(['resources/js/nav/MenuHelper.js'])
+
+
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 
 </body>

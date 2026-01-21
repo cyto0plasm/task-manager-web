@@ -18,12 +18,15 @@ class TaskService
     /**
      * Get all tasks accessible to a given user.
      */
-   public function getUserTasks(int $userId): Collection
+   public function getUserTasks(int $userId)
 {
     return Task::with('project')
         ->where('creator_id', $userId)
-        ->orderBy('position')
-        ->get();
+        ->orderBy('position');
+}
+   public function getUserTasksApi(int $userId)
+{
+    return Task::where('creator_id', $userId);
 }
 public function getCollaboratingProjects(int $userId)
 {

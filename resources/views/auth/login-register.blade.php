@@ -5,8 +5,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <link rel="icon" href="{{ asset('images/taskly_logo.svg') }}" type="image/svg+xml" />
+    {{-- @vite(['resources/css/authPage.css']) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <title>Task Manager Auth</title>
+    <title>Join Us</title>
 
     <style>
         .auth-form {
@@ -18,7 +20,8 @@
             align-items: center;
             gap: 1.5rem;
             padding: 2rem;
-            transition: opacity 0.5s ease;
+            transition: all 0.5s ease;
+
         }
 
         #message {
@@ -82,20 +85,22 @@
 
 
 <body class="flex justify-center items-center  min-h-[100vh] bg-[#e5e7eb] p-[1rem] m-0 overflow-x-hidden  ">
+    <x-loader></x-loader>
 
 
     <section id="container" data-default-form="{{ request()->routeIs('register') ? 'register' : 'login' }}"
         class="flex w-[980px] max-w-[80rem] h-[600px] bg-[#f3f4f6] rounded-3xl overflow-hidden relative">
         <!-- Login Form -->
-        <form id="login-form" method="POST" action="{{ route('login') }}" class="auth-form"
-            style="opacity: 1; pointer-events: auto;">
+        <form id="login-form" method="POST" action="{{ route('login') }}" class="auth-form form-hidden">
+            {{-- style="opacity: 1; pointer-events: auto;" --}}
+
             {{-- @if ($errors->any())
                 <div class="text-red-500 text-sm mb-3">
                     {{ $errors->first() }}
                 </div>@endif --}}
 
             @csrf
-            <h1 class="font-bold text-3xl">Sign In</h1>
+            <h1 class="font-bold text-3xl select-none">Sign In</h1>
             {{-- social sign in icons  --}}
             <div class="flex flex-col gap-2 justify-center items-center">
                 <div class="signInIcons flex gap-2">
@@ -127,11 +132,11 @@
             </div>
             {{-- Remember Me --}}
 
-            <label for="remember_me" class="inline-flex items-center">
+            <label for="remember_me" class="inline-flex items-center self-start ml-10">
                 <input id="remember_me" type="checkbox"
-                    class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800"
+                    class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-0 focus:ring-transparent "
                     name="remember">
-                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
+                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400 select-none">{{ __('Remember me') }}</span>
             </label>
 
 
@@ -153,10 +158,10 @@
         </form>
 
         <!-- Register Form -->
-        <form method="POST" action="{{ route('register') }}" id="register-form" class="auth-form"
-            style="opacity: 0; pointer-events: none;">
+        <form method="POST" action="{{ route('register') }}" id="register-form" class="auth-form form-visible">
+            {{-- style="opacity: 0; pointer-events: none;" --}}
             @csrf
-            <h1 class="font-bold text-3xl">Sign Up</h1>
+            <h1 class="font-bold text-3xl select-none">Sign Up</h1>
             {{-- Username Feild  --}}
             <div class="w-full max-w-sm">
                 <x-input-modern id="name-register" name="name" label="Username"
@@ -198,7 +203,9 @@
         <!-- Message Panel -->
         <div id="message" aria-live="polite"
             class="relative bg-gradient-to-l from-indigo-600 to-blue-500 text-white  ">
-            <x-application-logo class="w-[200px] h-[80px] mb-6"></x-application-logo>
+            {{-- <x-application-logo class="w-[200px] h-[80px] mb-6"></x-application-logo> --}}
+            <img src="images/tasklyw.svg" class="w-[200px] h-[80px] mb-6" alt="Logo" />
+
             <div class=" absolute bg-white/10 rounded-full w-[120px] h-[120px] top-[-40px] left-[-40px] "></div>
             <div class="absolute bg-white/10 rounded-full w-[150px] h-[150px] bottom-[-60px] right-[-60px]"></div>
             <h2 class="text-3xl font-semibold mb-4">Welcome Back!</h2>
@@ -209,8 +216,7 @@
                 Up</button>
         </div>
     </section>
-    <script src="{{ asset('js/auth/authPage.js') }}"></script>
-
+    @vite('resources/js/auth/authPage.js')
 
 
 </body>

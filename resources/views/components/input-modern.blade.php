@@ -14,7 +14,7 @@
 @endphp
 
 <div class="relative text-gray-700 dark:text-white focus-within:text-indigo-500 transition-colors duration-200">
-    <label for="{{ $id ?: $name }}" class="block text-sm font-medium mb-2 ml-2">
+    <label for="{{ $id ?: $name }}" class="block text-sm font-medium mb-2 ml-2 select-none">
         {{ $label }}
     </label>
 

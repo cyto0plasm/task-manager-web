@@ -16,7 +16,7 @@ class PreventBackHistory
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
- if ($request->is('callback/*') || $request->is('redirect/*')) {
+    if ($request->is('callback/*') || $request->is('redirect/*')) {
         return $response;
     }
         return $response->header('Cache-Control', 'no-cache, no-store, max-age=0, must-revalidate')
