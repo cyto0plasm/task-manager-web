@@ -19,12 +19,12 @@
 </style>
 
 <body
-    class=" dark:bg-[#1E1F1D] bg-gray-50 font-sans text-slate-700 overflow-x-hidden mx-auto h-screen border-l-1 border-gray-400 relative after:content[''] after:absolute after:top-[50%] after:left-0 after:w-[2px] after:h-[30px] after:bg-gradient-to-r after:from-violet-600 after:to-indigo-600">
+    class=" dark:bg-[#1E1F1D] bg-gray-50 font-sans text-slate-700 overflow-x-hidden mx-auto h-screen  relative after:content[''] after:absolute after:top-[50%] after:left-0 after:w-[2px] after:h-[30px] after:bg-gradient-to-r after:from-violet-600 after:to-indigo-600">
     <x-loader></x-loader>
     <!-- Gray Overlay for Mobile Search -->
     <div class="searchOverlay hidden fixed inset-0 bg-black/30 z-10 transition-opacity duration-300  opacity-0"></div>
-    <nav class="sticky top-0 z-10 bg-[#F3F4F6] dark:bg-[#1E1F1D] w-full">
-        <div class="px-[20px] py-[.5rem] flex items-center justify-between lg:justify-around gap-[2rem] relative z-30">
+    <nav class="sticky top-0 z-10  dark:bg-[#1E1F1D] w-full">
+        <div class="px-[20px] py-[.5rem] flex items-center justify-between lg:justify-around gap-[2rem] relative z-30 border-b-[1px] border-b-slate-200 dark:border-b-gray-700 ">
             <!-- Mobile: Search + Burger on left -->
             <div class="flex lg:hidden items-center gap-3">
                 @auth
@@ -61,7 +61,7 @@
             <!-- Desktop Search (hidden on mobile) -->
             @auth
                 <form id="searchContainer" method="GET"
-                    class="hidden lg:flex items-center w-[650px] min-w-[300px] h-[40px] rounded-md bg-gray-50 border border-gray-300 hover:bg-gray-100 transition-all duration-300 dark:bg-slate-800 dark:border-slate-600 dark:hover:bg-slate-700">
+                    class="my-auto hidden lg:flex items-center w-[650px] min-w-[300px] h-[40px] rounded-md bg-gray-50 border border-gray-300 hover:bg-gray-100 transition-all duration-300 dark:bg-slate-800 dark:border-slate-600 dark:hover:bg-slate-700">
 
                     <label for="desktopSearchInput" class="sr-only">Search</label>
 

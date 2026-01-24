@@ -18,7 +18,7 @@ class TaskController extends Controller
     public function __construct(TaskService $taskService)
     {
         $this->taskService = $taskService;
-    }   
+    }
     /**
      * Display a listing of the resource.
      */
@@ -29,17 +29,17 @@ class TaskController extends Controller
          $showAll = $request->has('showAll');
 
         $tasksQuery = $this->taskService->getUserTasks($userId);
-    
+
         // Apply pagination or get all
-        $tasks = $showAll 
+        $tasks = $showAll
             ? $tasksQuery->orderBy('position')->get()  // ✅ Add explicit orderBy
             : $tasksQuery->orderBy('position')->paginate(5);
-        
-        
+
+
         $projects = $this->taskService->getUserProjects($userId);
         // dd($projects);
         $statusCounts = $this->taskService->getTaskStatusCounts($userId);
-
+// dd($tasks);
         return view('Task.tasksIndex', [
             'tasks' => $tasks,
             'firstTask' => $tasks->first(),
@@ -122,7 +122,7 @@ public function store(Request $request)
 {
     try {
         $task = $taskService->getTaskById($id, Auth::id());
-        
+
         return response()->json($task);
     } catch (\Exception $e) {
         return response()->json(['error' => $e->getMessage()], 404);
@@ -194,7 +194,7 @@ public function store(Request $request)
     // Update and save
     $task->status = $request->input('status', 'done');
     $task->save();
-$task->refresh(); 
+$task->refresh();
     // Render partials
     $taskListHtml = view('Task.partials.task-row', compact('task'))->render();
     $taskDetailHtml = view('components.task-details', [
@@ -217,7 +217,7 @@ $task->refresh();
      */
     public function destroy(string $id)
     {
-    $deleted = Task::destroy($id); 
+    $deleted = Task::destroy($id);
 
     if ($deleted) {
         return response()->json(['success' => true, 'message' => 'Task deleted']);
@@ -228,11 +228,11 @@ $task->refresh();
 
     public function view():View
     {
-        
+
         $tasks = Task::orderBy('position')->get();
             return view('Task.taskView',[
                 'tasks'=>$tasks,
-                
+
             ]);
     }
     public function reorder(Request $request)

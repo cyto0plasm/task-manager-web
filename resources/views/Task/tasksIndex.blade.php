@@ -14,14 +14,19 @@
 
         <!-- Task List -->
         <div class="w-full lg:w-auto lg:sticky lg:top-20">
-            <x-task-list :tasks="$tasks" :taskStatusDoneCount="$taskStatusDoneCount" :taskStatusPendingCount="$taskStatusPendingCount" :taskStatusProgressCount="$taskStatusProgressCount">
-            </x-task-list>
+            <x-vue.task-list-vue :tasks="$tasks" :taskStatusDoneCount="$taskStatusDoneCount" :taskStatusPendingCount="$taskStatusPendingCount" :taskStatusProgressCount="$taskStatusProgressCount">
+            </x-vue.task-list-vue>
         </div>
 
         <!-- Task Details -->
         <div class="w-full lg:flex-1 lg:min-w-4xl">
-            <x-task-details :tasks="$tasks" :firstTask="$firstTask" :projects="$projects">
-            </x-task-details>
+            {{-- Blade Rendering --}}
+            {{-- <x-task-details :tasks="$tasks" :firstTask="$firstTask" :projects="$projects">
+            </x-task-details> --}}
+
+            {{-- Vue Rendering --}}
+            <x-vue.task-details-vue :tasks="$tasks" :firstTask="$firstTask" :projects="$projects">
+            </x-vue.task-details-vue>
         </div>
 
         <!-- Task Models -->
@@ -39,12 +44,12 @@
 
 <!-- Controllers & UI -->
 @vite([
-    'resources/js/tasks/main_Task_Entry.js',
+    // 'resources/js/tasks/main_Task_Entry.js',
     // 'resources/js/tasks/switchTask.js',
     // 'resources/js/tasks/taskDelete.js',
     'resources/js/tasks/updateStatus.js',
     'resources/js/tasks/taskEditUI.js',
-    // 'resources/js/tasks/sortableTasks.js',
+    'resources/js/tasks/sortableTasks.js',
     // 'resources/js/tasks/taskDescriptionToggle.js',
     'resources\css\taskList.css',
 ])
