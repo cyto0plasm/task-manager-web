@@ -44,7 +44,7 @@
 
 <!-- Controllers & UI -->
 @vite([
-    // 'resources/js/tasks/main_Task_Entry.js',
+    'resources/js/tasks/main_Task_Entry.js',
     // 'resources/js/tasks/switchTask.js',
     // 'resources/js/tasks/taskDelete.js',
     'resources/js/tasks/updateStatus.js',
