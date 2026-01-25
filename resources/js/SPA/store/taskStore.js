@@ -81,21 +81,21 @@ export const useTaskStore = defineStore('task', {
       }
     }
 ,  async reorderTasks(newOrder) {
-      // Optimistic update
-      this.tasks = [...newOrder]
+  // send only id + position to server
+  const payload = newOrder.map(item => ({
+    id: item.id,
+    position: item.position
+  }));
 
-      const payload = newOrder.map((task, index) => ({
-        id: task.id,
-        position: index + 1
-      }))
+  try {
+    await reorderTasksApi(payload); // just API call
+  } catch (err) {
+    console.error("Failed to reorder tasks", err);
+    // reload tasks if API fails
+    await this.loadTasks({ showAll: true });
+  }
+}
 
-      try {
-        await reorderTasksApi(payload)
-      } catch (err) {
-        console.error('Failed to reorder tasks', err)
-        // optional: reload from backend if it fails
-        await this.loadTasks()
-      }
-    }
+
   }
 })

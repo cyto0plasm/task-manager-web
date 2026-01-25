@@ -1,39 +1,28 @@
-<!-- TaskDetails.vue -->
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import { useTaskStore } from '../store/taskStore.js'
 import { storeToRefs } from 'pinia'
 import CheckIcon from '../svg/CheckIcon.vue'
 import ProgressIcon from '../svg/progressIcon.vue'
 import PendingIcon from '../svg/pendingIcon.vue'
 import styledButton from '../components/styledButton.vue'
-import {formatDate} from '../../utils/formatData.js'
-import {updateTask,markAsCompleteTask} from "../../domain/tasks/TaskAPI.js"
+import { formatDate } from '../../utils/formatData.js'
+import { updateTask, markAsCompleteTask } from "../../domain/tasks/TaskAPI.js"
+
+// ===== Store =====
 const store = useTaskStore()
-// storeToRefs makes the store properties refs that are tracked by this component
 const { selectedTask, loading, selectedTaskId } = storeToRefs(store)
 
+// ===== Constants =====
 const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+
+// ===== Refs =====
 const descriptionExpanded = ref(false)
-
-// Loading skeleton logic
+const descriptionRef = ref(null)
+const isTextClamped = ref(false)
 const showSkeleton = ref(false)
-const skeletonDelay = 150
-let skeletonTimer = null
-watch(
-  loading,
-  (isLoading) => {
-    if (isLoading) {
-      skeletonTimer = setTimeout(() => (showSkeleton.value = true), skeletonDelay)
-    } else {
-      clearTimeout(skeletonTimer)
-      showSkeleton.value = false
-    }
-  },
-  { immediate: true }
-)
 
-// Compute status badge classes
+// ===== Computed Properties =====
 const statusClass = (task) => {
   if (!task) return ''
   return {
@@ -42,14 +31,14 @@ const statusClass = (task) => {
     in_progress: 'bg-yellow-100 text-yellow-800'
   }[task.status] || ''
 }
-// Due date status
+
 const isOverdue = computed(() => {
   if (!selectedTask.value?.due_date) return false
   const due = new Date(selectedTask.value.due_date)
   const now = new Date()
   return due < now && selectedTask.value.status !== 'done'
 })
-// Due soon (within 3 days)
+
 const isDueSoon = computed(() => {
   if (!selectedTask.value?.due_date) return false
   const due = new Date(selectedTask.value.due_date)
@@ -58,17 +47,38 @@ const isDueSoon = computed(() => {
   return due >= now && due <= threeDaysFromNow && selectedTask.value.status !== 'done'
 })
 
-const showDescriptionToggle = computed(() => {
-  return selectedTask.value?.description && selectedTask.value.description.length > 150
+// ===== Functions =====
+const checkIfClamped = () => {
+  if (!descriptionRef.value) return
+  isTextClamped.value = descriptionRef.value.scrollHeight > descriptionRef.value.clientHeight
+}
+
+// ===== Watchers =====
+// Loading skeleton with delay
+const skeletonDelay = 150
+let skeletonTimer = null
+
+watch(loading, (isLoading) => {
+  if (isLoading) {
+    skeletonTimer = setTimeout(() => (showSkeleton.value = true), skeletonDelay)
+  } else {
+    clearTimeout(skeletonTimer)
+    showSkeleton.value = false
+  }
+}, { immediate: true })
+
+// Reset description state when task changes
+watch(selectedTaskId, () => {
+  descriptionExpanded.value = false
 })
+
+watch(selectedTask, () => {
+  descriptionExpanded.value = false
+  nextTick(checkIfClamped)
+}, { deep: true })
 </script>
 
-
 <template>
-    <!-- debug -->
-    <!-- <pre class="p-2 text-xs">selectedTask: {{ JSON.stringify(selectedTask, null, 2) }}</pre>
-    <pre class="p-2 text-xs">loading: {{ loading }}</pre> -->
-
     <!-- Loading Skeleton -->
 <div  v-if="showSkeleton" class="animate-pulse taskDetailSkeleton">
     <!-- Status Badge Skeleton -->
@@ -170,14 +180,20 @@ const showDescriptionToggle = computed(() => {
     <!-- Task Description -->
    <div v-if="selectedTask.description" class="relative">
       <div class="prose prose-sm sm:prose-base dark:prose-invert max-w-none overflow-hidden">
-        <p id="task-description"
-          class="text-gray-700 dark:text-gray-300 leading-relaxed break-words overflow-wrap-anywhere whitespace-pre-wrap"
-          :class="{'line-clamp-3': !descriptionExpanded}">
-          {{ selectedTask.description }}
-        </p>
+       <p
+  ref="descriptionRef"
+  id="task-description"
+  class="text-gray-700 dark:text-gray-300 leading-relaxed break-words overflow-wrap-anywhere"
+ :class="{
+  'line-clamp-3': !descriptionExpanded
+}"
+>
+  {{ selectedTask.description }}
+</p>
+
       </div>
-      <button v-if="showDescriptionToggle"
-        @click="descriptionExpanded = !descriptionExpanded"
+<button v-if="isTextClamped || descriptionExpanded"
+      @click="descriptionExpanded = !descriptionExpanded"
         id="toggleDescription"
         class="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium mt-2 focus:outline-none focus:underline">
         {{ descriptionExpanded ? '← Show less' : 'Show more →' }}
@@ -191,12 +207,16 @@ const showDescriptionToggle = computed(() => {
      <div class="flex flex-col sm:flex-row gap-3 mb-2 sm:mb-4 flex-wrap">
   <!-- Task Details Card -->
   <div
-    class="rounded-xl p-3 sm:p-4 flex-1 min-w-[220px] max-w-full bg-gradient-to-br from-gray-50 to-gray-100 dark:from-[#2a2a28] dark:to-[#222321] border border-gray-200 dark:border-gray-700 transition-all duration-300 hover:bg-gray-50 overflow-hidden">
-    <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+  class="rounded-xl p-3 sm:p-4 flex-1 min-w-[220px] max-w-full
+         bg-gradient-to-br from-gray-50 to-gray-100
+         dark:from-gray-800 dark:to-gray-900
+         border border-gray-200 dark:border-gray-600
+         transition-all duration-300 hover:bg-gray-50 dark:hover:bg-gray-800
+         overflow-hidden"><h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
       <span class="w-1 h-5 bg-emerald-500 rounded-full flex-shrink-0"></span>
       Details
     </h3>
-    <ul class="space-y-2 text-sm sm:text-base text-gray-600 dark:text-gray-400">
+<ul class="space-y-2 text-sm sm:text-base text-gray-600 dark:text-gray-300">
       <li class="flex items-start gap-2 min-w-0">
         <span class="w-2 h-2 bg-purple-500 rounded-full flex-shrink-0 mt-1.5"></span>
         <span class="min-w-0 break-words">Priority: <span
@@ -225,12 +245,16 @@ const showDescriptionToggle = computed(() => {
 
   <!-- Timeline Card -->
   <div
-    class="rounded-xl p-3 sm:p-4 flex-1 min-w-[220px] max-w-full bg-gradient-to-br from-gray-50 to-gray-100 dark:from-[#2a2a28] dark:to-[#222321] border border-gray-200 dark:border-gray-700 transition-all duration-300 hover:bg-gray-50 overflow-hidden">
-    <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+  class="rounded-xl p-3 sm:p-4 flex-1 min-w-[220px] max-w-full
+         bg-gradient-to-br from-gray-50 to-gray-100
+         dark:from-gray-800 dark:to-gray-900
+         border border-gray-200 dark:border-gray-600
+         transition-all duration-300 hover:bg-gray-50 dark:hover:bg-gray-800
+         overflow-hidden"><h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
       <span class="w-1 h-5 bg-blue-500 rounded-full flex-shrink-0"></span>
       Timeline
     </h3>
-    <ul class="space-y-2 text-sm sm:text-base text-gray-600 dark:text-gray-400">
+<ul class="space-y-2 text-sm sm:text-base text-gray-600 dark:text-gray-300">
       <li class="flex items-start gap-2 min-w-0">
         <span class="min-w-0 break-words">Due date: <span class="font-medium"
           :class="{
@@ -273,8 +297,8 @@ const showDescriptionToggle = computed(() => {
             class="w-full sm:w-auto mb-1"
             >
             <input type="hidden" name="_token" :value="csrfToken">
-            <styledButton  id="task-edit-btn" bgColor="bg-gray-100" hoverColor="hover:bg-gray-200"
-                activeColor="active:bg-gray-300" textColor="text-[#10b981]" text="Edit Task" class="w-full sm:w-auto"
+            <styledButton  id="task-edit-btn" bgColor="bg-gray-200" hoverColor="hover:bg-gray-100"
+                activeColor="active:bg-gray-300" textColor="text-[#0c8059]" text="Edit Task" class="w-full sm:w-auto"
                 type="button" />
         </form>
 

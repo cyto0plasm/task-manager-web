@@ -44,12 +44,12 @@
 
 <!-- Controllers & UI -->
 @vite([
-    'resources/js/tasks/main_Task_Entry.js',
+    // 'resources/js/tasks/main_Task_Entry.js',
     // 'resources/js/tasks/switchTask.js',
     // 'resources/js/tasks/taskDelete.js',
-    'resources/js/tasks/updateStatus.js',
-    'resources/js/tasks/taskEditUI.js',
-    'resources/js/tasks/sortableTasks.js',
+    // 'resources/js/tasks/updateStatus.js',
+    // 'resources/js/tasks/taskEditUI.js',
+    // 'resources/js/tasks/sortableTasks.js',
     // 'resources/js/tasks/taskDescriptionToggle.js',
-    'resources\css\taskList.css',
+    // 'resources\css\taskList.css',
 ])
